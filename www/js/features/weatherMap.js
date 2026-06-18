@@ -386,59 +386,54 @@
       t('wx.layers') + ' · ' + dateLabel
     ));
 
-    // Weather layer.
+    // Weather + mood are the heart of the map — always shown.
     const wx = mood ? mood.weather : null;
-    peel.appendChild(peelLayer('🌤️', t('wx.layerWeather'),
+    peel.appendChild(peelLayer('sun', t('wx.layerWeather'),
       wx ? UI.weatherEmoji(wx) + ' ' + UI.weatherName(wx) : t('wx.noEntry')
     ));
 
-    // Mood layer.
     const valLbl = mood ? valenceLabel(mood.valence) : null;
     const tagsStr = mood && mood.tags && mood.tags.length
       ? mood.tags.slice(0, 5).join(', ')
       : null;
-    peel.appendChild(peelLayer('💭', t('wx.layerMood'),
+    peel.appendChild(peelLayer('spark', t('wx.layerMood'),
       valLbl ? valLbl + (tagsStr ? ' · ' + tagsStr : '') : t('wx.noEntry')
     ));
 
-    // Sleep layer.
+    // Secondary layers — only shown when that day actually has data, so a
+    // sparse day reads as two clean rows instead of five "no entry" lines.
     const sleepRec = Store.sleep.all().find(s => s.date === dk);
-    let sleepStr = t('wx.noEntry');
     if (sleepRec) {
       const parts = [];
       if (sleepRec.score != null) parts.push(Math.round(sleepRec.score) + ' ' + t('dash.sleepScore').toLowerCase());
       if (sleepRec.durationMin) parts.push(UI.fmt.dur(sleepRec.durationMin));
       if (sleepRec.tempF != null) parts.push(UI.fmt.temp(sleepRec.tempF));
-      sleepStr = parts.join(' · ') || t('wx.noEntry');
+      const sleepStr = parts.join(' · ');
+      if (sleepStr) peel.appendChild(peelLayer('moon', t('wx.layerSleep'), sleepStr));
     }
-    peel.appendChild(peelLayer('🌙', t('wx.layerSleep'), sleepStr));
 
-    // Energy layer.
     const energyNet = Store.derive.metricValue('energyNet', dk);
-    peel.appendChild(peelLayer('⚡', t('wx.layerEnergy'),
-      energyNet != null ? UI.fmt.signed(energyNet) + ' ' + t('en.net').toLowerCase() : t('wx.noEntry')
-    ));
+    if (energyNet != null) {
+      peel.appendChild(peelLayer('energy', t('wx.layerEnergy'),
+        UI.fmt.signed(energyNet) + ' ' + t('en.net').toLowerCase()
+      ));
+    }
 
-    // Journal layer.
     const journalEntries = Store.journal.all().filter(j => j.date === dk);
-    let journalSnip = t('wx.noEntry');
     if (journalEntries.length) {
       const text = journalEntries[journalEntries.length - 1].text || '';
-      journalSnip = text.length > 120 ? text.slice(0, 118) + '…' : (text || t('wx.noEntry'));
+      const journalSnip = text.length > 120 ? text.slice(0, 118) + '…' : text;
+      if (journalSnip) peel.appendChild(peelLayer('journal', t('wx.layerJournal'), journalSnip));
     }
-    peel.appendChild(peelLayer('📖', t('wx.layerJournal'), journalSnip));
 
-    // Values layer.
     const check = Store.valuesChecks.all().find(c => c.date === dk);
-    let valuesStr = t('wx.noEntry');
     if (check && check.lived && check.lived.length) {
       const allVals = Store.values.all();
       const names = check.lived
         .map(id => { const v = allVals.find(x => x.id === id); return v ? v.name : null; })
         .filter(Boolean);
-      valuesStr = names.length ? names.join(', ') : t('wx.noEntry');
+      if (names.length) peel.appendChild(peelLayer('compass', t('wx.layerValues'), names.join(', ')));
     }
-    peel.appendChild(peelLayer('🧭', t('wx.layerValues'), valuesStr));
 
     // Insights layer (optional).
     const insight = Store.insights.all().find(ins => {
@@ -449,7 +444,7 @@
       return Math.abs(Store.diffDays(dk, insDate)) <= 3;
     });
     if (insight) {
-      peel.appendChild(peelLayer('✨', t('wx.layerNote'),
+      peel.appendChild(peelLayer('target', t('wx.layerNote'),
         insight.text || t('wx.noEntry')
       ));
     }
@@ -457,9 +452,9 @@
     return peel;
   }
 
-  function peelLayer(icon, label, value) {
+  function peelLayer(iconName, label, value) {
     return UI.el('div', { class: 'peel-layer' }, [
-      UI.el('div', { class: 'pl-ico' }, icon),
+      UI.frag('<span class="pl-ico" style="width:20px;height:20px;color:var(--a1)">' + Icons.get(iconName) + '</span>'),
       UI.el('div', { class: 'col gap1', style: { flex: '1', minWidth: '0' } }, [
         UI.el('div', { class: 'pl-k' }, label),
         UI.el('div', { class: 'pl-v' }, value),
@@ -584,7 +579,9 @@
         padding: 'var(--s4)',
       },
     }, [
-      UI.el('div', { style: { fontSize: '1.8rem', marginBottom: '6px' } }, '⛈️'),
+      UI.el('div', { class: 'row center', style: { marginBottom: '6px' } }, [
+        UI.frag('<span style="width:30px;height:30px;display:inline-flex;color:var(--a1)">' + Icons.get('weather') + '</span>'),
+      ]),
       UI.el('div', { class: 'b', style: { fontSize: '1.05rem', lineHeight: '1.5' } },
         t('wx.survived', { n: stormCount })
       ),
@@ -619,7 +616,7 @@
       UI.el('h1', { class: 'page-title serif' }, t('wx.title')),
       UI.el('div', { class: 'small soft mt1' }, t('wx.sub')),
     ]));
-    root.appendChild(UI.empty('🌱', t('wx.noHistory'), t('wx.noHistorySub')));
+    root.appendChild(UI.empty('leaf', t('wx.noHistory'), t('wx.noHistorySub')));
   }
 
   // ---- MAIN RENDER ---------------------------------------------------------
@@ -711,9 +708,8 @@
       col.appendChild(seasonsWrap);
     }
 
-    // 7. Legend.
+    // 7. Legend (self-labeling colour key — no redundant header needed).
     col.appendChild(UI.el('div', { class: 'col gap2' }, [
-      UI.el('div', { class: 'eyebrow' }, t('wx.climate') + ' · Legend'),
       buildLegend(),
     ]));
   }

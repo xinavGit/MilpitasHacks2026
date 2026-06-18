@@ -10,19 +10,24 @@
   const draft = { name: '', values: [], baseline: 0, demo: false };
 
   const VALUE_SUGGESTIONS = [
-    { id: 'presence', name: 'Being present', emoji: '🌿' },
-    { id: 'connection', name: 'Connection', emoji: '🤝' },
-    { id: 'health', name: 'Physical health', emoji: '💪' },
-    { id: 'creativity', name: 'Creativity', emoji: '🎨' },
-    { id: 'honesty', name: 'Honesty', emoji: '🪞' },
-    { id: 'growth', name: 'Growth', emoji: '🌱' },
-    { id: 'calm', name: 'Calm', emoji: '🕊️' },
-    { id: 'adventure', name: 'Adventure', emoji: '🧭' },
-    { id: 'family', name: 'Family', emoji: '🏡' },
-    { id: 'kindness', name: 'Kindness', emoji: '💗' },
-    { id: 'craft', name: 'Doing good work', emoji: '🛠️' },
-    { id: 'freedom', name: 'Freedom', emoji: '🪁' },
+    { id: 'presence', name: 'Being present', icon: 'leaf' },
+    { id: 'connection', name: 'Connection', icon: 'heart' },
+    { id: 'health', name: 'Physical health', icon: 'energy' },
+    { id: 'creativity', name: 'Creativity', icon: 'spark' },
+    { id: 'honesty', name: 'Honesty', icon: 'mirror' },
+    { id: 'growth', name: 'Growth', icon: 'leaf' },
+    { id: 'calm', name: 'Calm', icon: 'wind' },
+    { id: 'adventure', name: 'Adventure', icon: 'compass' },
+    { id: 'family', name: 'Family', icon: 'home' },
+    { id: 'kindness', name: 'Kindness', icon: 'heart' },
+    { id: 'craft', name: 'Doing good work', icon: 'settings' },
+    { id: 'freedom', name: 'Freedom', icon: 'spark' },
   ];
+
+  // Small inline icon for chip/row labels.
+  function inlineIcon(name) {
+    return UI.frag('<span style="width:18px;height:18px;display:inline-flex;color:var(--a1);vertical-align:-3px;margin-right:8px;flex-shrink:0">' + Icons.get(name) + '</span>');
+  }
 
   function start(done) {
     onDone = done; step = 0;
@@ -64,17 +69,19 @@
       UI.el('h1', { class: 'serif', style: { fontSize: '2.6rem', textAlign: 'center', lineHeight: '1.05', marginBottom: '14px' } }, t('onb.welcome')),
       UI.el('p', { class: 'soft tac', style: { lineHeight: '1.55', fontSize: '1.05rem' } }, t('onb.welcomeSub')),
       UI.el('div', { class: 'col gap3', style: { margin: '30px 0' } }, [
-        valueRow('🔎', t('onb.valueProp1')),
-        valueRow('🗺️', t('onb.valueProp2')),
-        valueRow('📒', t('onb.valueProp3')),
+        valueRow('target', t('onb.valueProp1')),
+        valueRow('compass', t('onb.valueProp2')),
+        valueRow('journal', t('onb.valueProp3')),
       ]),
       UI.btn(t('onb.begin'), { class: 'btn-primary btn-lg', block: true, onClick: () => go(1) }),
       UI.el('p', { class: 'tiny muted tac', style: { marginTop: '14px', lineHeight: '1.5' } }, t('care.disclaimer')),
     ]);
   }
-  function valueRow(emoji, text) {
+  function valueRow(icon, text) {
     return UI.el('div', { class: 'row gap3 glass-card card-tight' }, [
-      UI.el('div', { style: { fontSize: '1.5rem' } }, emoji),
+      UI.el('div', { style: { width: '24px', height: '24px', color: 'var(--a1)', flexShrink: '0' } }, [
+        UI.frag('<span style="width:24px;height:24px;display:inline-flex">' + Icons.get(icon) + '</span>'),
+      ]),
       UI.el('div', { class: 'small soft', style: { lineHeight: '1.4' } }, text),
     ]);
   }
@@ -106,12 +113,12 @@
           if (selected.has(v.id)) { selected.delete(v.id); chip.classList.remove('active'); }
           else { selected.add(v.id); chip.classList.add('active'); }
           draft.values = VALUE_SUGGESTIONS.filter(x => selected.has(x.id)).map(x => ({ id: x.id, name: x.name, why: '' }));
-        } }, v.emoji + '  ' + v.name);
+        } }, [inlineIcon(v.icon), v.name]);
       grid.appendChild(chip);
     });
     const custom = UI.el('input', { class: 'input', placeholder: t('onb.valuesCustom'), style: { marginTop: '12px' },
       onkeydown: e => { if (e.key === 'Enter' && e.target.value.trim()) { const nm = e.target.value.trim(); const id = 'c' + Date.now(); draft.values.push({ id, name: nm, why: '' });
-        const chip = UI.el('button', { class: 'chip active', style: { fontSize: '0.9rem', padding: '10px 14px' } }, '✨  ' + nm); grid.appendChild(chip); e.target.value = ''; } } });
+        const chip = UI.el('button', { class: 'chip active', style: { fontSize: '0.9rem', padding: '10px 14px' } }, [inlineIcon('spark'), nm]); grid.appendChild(chip); e.target.value = ''; } } });
     frame([
       dots(4, 1),
       UI.el('h2', { class: 'serif', style: { fontSize: '1.9rem', marginBottom: '8px' } }, t('onb.valuesTitle')),
@@ -147,7 +154,9 @@
   function reminders() {
     frame([
       dots(4, 3),
-      UI.el('div', { class: 'tac', style: { fontSize: '3rem', marginBottom: '6px' } }, '🔔'),
+      UI.el('div', { class: 'tac', style: { marginBottom: '6px' } }, [
+        UI.frag('<span style="width:48px;height:48px;display:inline-flex;color:var(--a1)">' + Icons.get('bell') + '</span>'),
+      ]),
       UI.el('h2', { class: 'serif', style: { fontSize: '1.9rem', marginBottom: '8px' } }, t('onb.notifTitle')),
       UI.el('p', { class: 'soft', style: { marginBottom: '22px', lineHeight: '1.5' } }, t('onb.notifSub')),
       UI.btn(t('onb.notifAllow'), { class: 'btn-primary btn-lg', block: true, icon: 'bell', onClick: async () => {
@@ -166,11 +175,13 @@
   // 5 — ready (with demo-data offer)
   function ready() {
     frame([
-      UI.el('div', { class: 'tac', style: { fontSize: '3.4rem', marginBottom: '10px', animation: 'pop .5s var(--ease-spring)' } }, '⚓'),
+      UI.el('div', { class: 'tac', style: { marginBottom: '10px', animation: 'pop .5s var(--ease-spring)' } }, [
+        UI.frag('<span style="width:54px;height:54px;display:inline-flex;color:var(--a1)">' + Icons.get('check') + '</span>'),
+      ]),
       UI.el('h1', { class: 'serif', style: { fontSize: '2.3rem', textAlign: 'center', marginBottom: '12px' } }, t('onb.ready')),
       UI.el('p', { class: 'soft tac', style: { lineHeight: '1.55', marginBottom: '26px' } }, t('onb.readySub')),
       UI.btn(t('onb.enter'), { class: 'btn-primary btn-lg', block: true, onClick: () => finish(false) }),
-      UI.el('button', { class: 'btn btn-ghost btn-block', style: { marginTop: '12px' }, onclick: () => finish(true) }, '✨  Explore with demo data'),
+      UI.el('button', { class: 'btn btn-ghost btn-block', style: { marginTop: '12px' }, onclick: () => finish(true) }, [inlineIcon('spark'), 'Explore with demo data']),
       UI.el('p', { class: 'tiny muted tac', style: { marginTop: '12px', lineHeight: '1.5' } }, t('onb.privacySub')),
     ]);
   }

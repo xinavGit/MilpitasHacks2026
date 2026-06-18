@@ -241,7 +241,6 @@
 
   // ---- Single insight card ------------------------------------------------
   function insightCard(ins) {
-    var strengthStr = Stats.strengthLabel(ins.r || 0);
     var confPct = Math.round((ins.confidence || 0) * 100);
     var lagStr = lagPhrase(ins.lag || 0);
 
@@ -252,25 +251,16 @@
         UI.frag('<span style="width:14px;flex-shrink:0;color:var(--a1)">' + Icons.get('spark') + '</span>'),
         UI.el('span', {}, t('dash.topInsight')),
         // Lag chip
-        UI.el('span', { class: 'chip', style: { marginLeft: 'auto', fontSize: '0.72rem', padding: '2px 8px' } }, [
-          UI.el('span', { class: 'tiny soft' }, t('pat.lag') || t('pat.confidence').slice(0, 0) || ''),
-          lagStr,
-        ]),
+        UI.el('span', { class: 'chip', style: { marginLeft: 'auto', fontSize: '0.72rem', padding: '2px 8px' } }, lagStr),
       ]),
       // Insight text
       UI.el('div', { class: 'ins-text', style: { marginTop: '8px', lineHeight: '1.55' } }, ins.text || ''),
       // Confidence bar
-      UI.el('div', { class: 'col gap1', style: { marginTop: '12px' } }, [
-        UI.el('div', { class: 'row between' }, [
-          UI.el('div', { class: 'tiny soft' }, t('pat.confidence') + ' · ' + t('pat.strength') + ': ' + strengthStr),
-          UI.el('div', { class: 'tiny soft' }, confPct + '%'),
-        ]),
-        UI.el('div', { class: 'confbar' }, [
-          UI.el('i', { style: { width: confPct + '%' } }),
-        ]),
+      UI.el('div', { class: 'confbar', style: { marginTop: '12px' } }, [
+        UI.el('i', { style: { width: confPct + '%' } }),
       ]),
-      // "Based on N days"
-      UI.el('div', { class: 'tiny soft', style: { marginTop: '6px' } }, t('pat.basedOn', { n: ins.n || 0 })),
+      // One quiet meta line (confidence + sample size) instead of three
+      UI.el('div', { class: 'tiny soft', style: { marginTop: '6px' } }, confPct + '% ' + t('pat.confidence').toLowerCase() + ' · ' + t('pat.basedOn', { n: ins.n || 0 })),
       // Action buttons
       UI.el('div', { class: 'row gap2', style: { marginTop: '14px', flexWrap: 'wrap' } }, [
         UI.btn(t('pat.helpful'), {

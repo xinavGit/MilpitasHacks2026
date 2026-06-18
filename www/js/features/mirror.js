@@ -173,7 +173,7 @@
     // ---- empty state ----
     if (Store.journal.count() < 2) {
       root.appendChild(UI.el('div', { style: { marginTop: '32px' } }, [
-        UI.empty('🪞', t('mir.needJournal')),
+        UI.empty('mirror', t('mir.needJournal')),
         UI.el('div', { style: { marginTop: '16px', textAlign: 'center' } }, [
           UI.btn(t('nav.journal'), { class: 'btn-primary', onClick: () => Anchor.go('journal') }),
         ]),

@@ -150,7 +150,7 @@
     wrap.appendChild(
       UI.card([
         UI.el('div', { class: 'col gap3' }, [
-          UI.frag('<span style="font-size:2.4rem; display:block; text-align:center">🧠</span>'),
+          UI.frag('<span style="width:40px;height:40px;display:inline-flex;color:var(--a1);margin:0 auto">' + Icons.get('decompress') + '</span>'),
           UI.el('div', { class: 'soft', style: { lineHeight: '1.6', textAlign: 'center' } }, t('dec.intro')),
           UI.btn(t('dec.begin'), {
             class: 'btn-primary',
@@ -321,17 +321,17 @@
 
           // Bucket taps
           UI.el('div', { class: 'col gap2' }, [
-            bucketBtn('act', t('dec.bucketAct'), t('dec.bucketActSub'), '✅', function () {
+            bucketBtn('act', t('dec.bucketAct'), t('dec.bucketActSub'), 'check', function () {
               state.items[currentGlobal].bucket = 'act';
               UI.haptic('light');
               rerender();
             }),
-            bucketBtn('release', t('dec.bucketRelease'), t('dec.bucketReleaseSub'), '🌬️', function () {
+            bucketBtn('release', t('dec.bucketRelease'), t('dec.bucketReleaseSub'), 'wind', function () {
               state.items[currentGlobal].bucket = 'release';
               UI.haptic('light');
               rerender();
             }),
-            bucketBtn('feel', t('dec.bucketFeel'), t('dec.bucketFeelSub'), '💙', function () {
+            bucketBtn('feel', t('dec.bucketFeel'), t('dec.bucketFeelSub'), 'heart', function () {
               state.items[currentGlobal].bucket = 'feel';
               UI.haptic('light');
               rerender();
@@ -344,9 +344,9 @@
     // Sorted items — grouped by bucket
     if (sorted.length) {
       const groups = [
-        { key: 'act',     emoji: '✅', label: t('dec.bucketAct') },
-        { key: 'release', emoji: '🌬️', label: t('dec.bucketRelease') },
-        { key: 'feel',    emoji: '💙', label: t('dec.bucketFeel') },
+        { key: 'act',     icon: 'check', label: t('dec.bucketAct') },
+        { key: 'release', icon: 'wind', label: t('dec.bucketRelease') },
+        { key: 'feel',    icon: 'heart', label: t('dec.bucketFeel') },
       ];
 
       const hasSortedBucket = function (key) {
@@ -359,7 +359,7 @@
           const items = sorted.filter(function (it) { return it.bucket === g.key; });
           return UI.el('div', { class: 'col gap2' }, [
             UI.el('div', { class: 'row gap2', style: { alignItems: 'center' } }, [
-              UI.frag('<span style="font-size:1rem">' + g.emoji + '</span>'),
+              UI.frag('<span style="width:18px;height:18px;display:inline-flex;color:var(--a1)">' + Icons.get(g.icon) + '</span>'),
               UI.el('div', { class: 'small b soft' }, g.label),
             ]),
             UI.el('div', { class: 'col gap1' },
@@ -385,10 +385,10 @@
       const feelItems    = sorted.filter(function (it) { return it.bucket === 'feel'; });
 
       if (releaseItems.length) {
-        wrap.appendChild(acceptanceCard(t('dec.releasePrompt'), '🌬️'));
+        wrap.appendChild(acceptanceCard(t('dec.releasePrompt'), 'wind'));
       }
       if (feelItems.length) {
-        wrap.appendChild(acceptanceCard(t('dec.feelPrompt'), '💙'));
+        wrap.appendChild(acceptanceCard(t('dec.feelPrompt'), 'heart'));
       }
     }
 
@@ -422,7 +422,7 @@
       wrap.appendChild(
         UI.card([
           UI.el('div', { class: 'col center gap3', style: { textAlign: 'center', padding: '16px' } }, [
-            UI.frag('<span style="font-size:2rem">✨</span>'),
+            UI.frag('<span style="width:40px;height:40px;display:inline-flex;color:var(--a1)">' + Icons.get('spark') + '</span>'),
             UI.el('div', { class: 'soft small' }, t('dec.noLoops')),
           ]),
         ])
@@ -469,7 +469,7 @@
     wrap.appendChild(
       UI.card([
         UI.el('div', { class: 'col gap3', style: { textAlign: 'center', padding: '8px 0' } }, [
-          UI.frag('<span style="font-size:2.6rem; display:block">🌑</span>'),
+          UI.frag('<span style="width:42px;height:42px;display:inline-flex;color:var(--a1);margin:0 auto">' + Icons.get('moon') + '</span>'),
           UI.el('div', { class: 'b big' }, t('dec.finishTitle')),
           UI.el('div', { class: 'soft small mt1', style: { lineHeight: '1.6' } }, t('dec.finishSub')),
           UI.el('div', { class: 'soft small mt2' }, t('dec.goodnight', { name: Store.profile.name() })),
@@ -537,7 +537,7 @@
           class: 'row gap2 mt3',
           style: { alignItems: 'center' },
         }, [
-          UI.frag('<span style="font-size:1.1rem">🌙</span>'),
+          UI.frag('<span style="width:18px;height:18px;display:inline-flex;color:var(--a1)">' + Icons.get('moon') + '</span>'),
           UI.el('div', { class: 'col gap1' }, [
             UI.el('div', { class: 'tiny soft' }, t('dec.moodRead')),
             UI.el('div', { class: 'small b' }, summary.moodRead),
@@ -551,11 +551,11 @@
     const releaseItems = buckets.release || [];
     const feelItems    = buckets.feel    || [];
 
-    function miniGroup(labelKey, emoji, items) {
+    function miniGroup(labelKey, icon, items) {
       if (!items.length) return null;
       return UI.el('div', { class: 'col gap1' }, [
         UI.el('div', { class: 'row gap2', style: { alignItems: 'center', marginBottom: '4px' } }, [
-          UI.frag('<span style="font-size:0.95rem">' + emoji + '</span>'),
+          UI.frag('<span style="width:16px;height:16px;display:inline-flex;color:var(--a1)">' + Icons.get(icon) + '</span>'),
           UI.el('div', { class: 'tiny soft b' }, t(labelKey)),
         ]),
         UI.el('div', { class: 'col gap1' },
@@ -572,9 +572,9 @@
     const hasGroups = actItems.length || releaseItems.length || feelItems.length;
     if (hasGroups) {
       const groupSection = UI.el('div', { class: 'col gap3 mt3' }, [
-        miniGroup('dec.toCarry',   '✅', actItems),
-        miniGroup('dec.toRelease', '🌬️', releaseItems),
-        miniGroup('dec.toFeel',    '💙', feelItems),
+        miniGroup('dec.toCarry',   'check', actItems),
+        miniGroup('dec.toRelease', 'wind', releaseItems),
+        miniGroup('dec.toFeel',    'heart', feelItems),
       ].filter(Boolean));
       children.push(groupSection);
     }
@@ -627,7 +627,7 @@
 
     if (!sessions.length) {
       wrap.appendChild(
-        UI.empty('🌙', t('dec.noLoops'), null)
+        UI.empty('moon', t('dec.noLoops'), null)
       );
       return wrap;
     }
@@ -675,9 +675,9 @@
             UI.el('div', { class: 'tiny soft' }, UI.fmt.date(s.date)),
           ]),
           UI.el('div', { class: 'row gap3' }, [
-            bucketCountChip('✅', actCount),
-            bucketCountChip('🌬️', releaseCount),
-            bucketCountChip('💙', feelCount),
+            bucketCountChip('check', actCount),
+            bucketCountChip('wind', releaseCount),
+            bucketCountChip('heart', feelCount),
           ]),
         ]),
         total > 0
@@ -842,11 +842,11 @@
     const b = session.buckets || {};
     const rows = [];
 
-    function addBucketRows(key, emoji, label) {
+    function addBucketRows(key, icon, label) {
       const items = b[key] || [];
       if (!items.length) return;
       rows.push(UI.el('div', { class: 'row gap2 mt3', style: { alignItems: 'center' } }, [
-        UI.frag('<span>' + emoji + '</span>'),
+        UI.frag('<span style="width:18px;height:18px;display:inline-flex;color:var(--a1)">' + Icons.get(icon) + '</span>'),
         UI.el('div', { class: 'small b' }, label),
       ]));
       items.forEach(function (text) {
@@ -857,9 +857,9 @@
       });
     }
 
-    addBucketRows('act',     '✅', t('dec.bucketAct'));
-    addBucketRows('release', '🌬️', t('dec.bucketRelease'));
-    addBucketRows('feel',    '💙', t('dec.bucketFeel'));
+    addBucketRows('act',     'check', t('dec.bucketAct'));
+    addBucketRows('release', 'wind', t('dec.bucketRelease'));
+    addBucketRows('feel',    'heart', t('dec.bucketFeel'));
 
     if (!rows.length) {
       rows.push(UI.el('div', { class: 'soft small', style: { padding: '16px 0', textAlign: 'center' } }, t('dec.noLoops')));
@@ -897,7 +897,7 @@
     ]);
   }
 
-  function bucketBtn(key, label, sub, emoji, onClick) {
+  function bucketBtn(key, label, sub, icon, onClick) {
     return UI.el('button', {
       class: 'glass-card card-tight row gap3',
       style: {
@@ -912,7 +912,7 @@
       },
       onclick: onClick,
     }, [
-      UI.frag('<span style="font-size:1.4rem;flex-shrink:0">' + emoji + '</span>'),
+      UI.frag('<span style="width:24px;height:24px;display:inline-flex;color:var(--a1);flex-shrink:0">' + Icons.get(icon) + '</span>'),
       UI.el('div', { class: 'col gap1 grow' }, [
         UI.el('div', { class: 'b small' }, label),
         UI.el('div', { class: 'tiny soft' }, sub),
@@ -921,7 +921,7 @@
     ]);
   }
 
-  function acceptanceCard(prompt, emoji) {
+  function acceptanceCard(prompt, icon) {
     return UI.el('div', {
       class: 'glass-card card',
       style: {
@@ -930,18 +930,18 @@
       },
     }, [
       UI.el('div', { class: 'row gap3', style: { alignItems: 'flex-start' } }, [
-        UI.frag('<span style="font-size:1.2rem;flex-shrink:0;margin-top:2px">' + emoji + '</span>'),
+        UI.frag('<span style="width:20px;height:20px;display:inline-flex;color:var(--a1);flex-shrink:0;margin-top:2px">' + Icons.get(icon) + '</span>'),
         UI.el('div', { class: 'small soft', style: { lineHeight: '1.6' } }, prompt),
       ]),
     ]);
   }
 
-  function bucketCountChip(emoji, count) {
+  function bucketCountChip(icon, count) {
     return UI.el('div', {
       class: 'row gap1',
       style: { alignItems: 'center', opacity: count ? '1' : '0.25' },
     }, [
-      UI.frag('<span style="font-size:0.85rem">' + emoji + '</span>'),
+      UI.frag('<span style="width:15px;height:15px;display:inline-flex;color:var(--a1)">' + Icons.get(icon) + '</span>'),
       UI.el('span', { class: 'tiny b' }, String(count)),
     ]);
   }

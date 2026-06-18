@@ -46,35 +46,35 @@
   const EXERCISES = [
     {
       id: 'box',
-      ico: '🫁',
+      ico: 'wind',
       nameKey: 'tk.box',
       subKey: 'tk.boxSub',
       durationLabel: '4 + 4 + 4 + 4',
     },
     {
       id: 'paced',
-      ico: '🌊',
+      ico: 'droplet',
       nameKey: 'tk.paced',
       subKey: 'tk.pacedSub',
       durationLabel: '4 + 7',
     },
     {
       id: 'senses',
-      ico: '🌿',
+      ico: 'leaf',
       nameKey: 'tk.senses',
       subKey: 'tk.sensesSub',
       durationLabel: '5 steps',
     },
     {
       id: 'pmr',
-      ico: '🧘',
+      ico: 'decompress',
       nameKey: 'tk.pmr',
       subKey: 'tk.pmrSub',
       durationLabel: '~5 min',
     },
     {
       id: 'compassion',
-      ico: '🤍',
+      ico: 'heart',
       nameKey: 'tk.compassion',
       subKey: 'tk.compassionSub',
       durationLabel: '~1 min',
@@ -140,7 +140,9 @@
         openSession(ex.id, root);
       },
     }, [
-      el('div', { class: 'tk-ico' }, ex.ico),
+      el('div', { class: 'tk-ico' }, [
+        UI.frag('<span style="width:28px;height:28px;display:inline-flex;color:var(--a1)">' + Icons.get(ex.ico) + '</span>'),
+      ]),
       el('div', { class: 'tk-name' }, t(ex.nameKey)),
       el('div', { class: 'tk-sub' }, t(ex.subKey)),
       el('div', { class: 'tk-shine' }),
@@ -642,7 +644,9 @@
     UI.clear(root);
 
     const wrap = el('div', { class: 'tk-stage' }, [
-      el('div', { style: { fontSize: '3rem', lineHeight: '1' } }, '🌿'),
+      el('div', { class: 'row center', style: { width: '48px', height: '48px', color: 'var(--a1)' } }, [
+        UI.frag('<span style="width:48px;height:48px;display:inline-flex">' + Icons.get('leaf') + '</span>'),
+      ]),
 
       el('div', { class: 'tk-phase' }, t('tk.after')),
 

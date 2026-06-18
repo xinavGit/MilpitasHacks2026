@@ -382,42 +382,42 @@
     return [
       {
         key: 'mFirstStep',
-        badge: '🌱',
+        badge: 'leaf',
         name: t('grd.mFirstStep'),
         sub: t('grd.mFirstStepSub'),
         unlocked: stats.checkins >= 1,
       },
       {
         key: 'mWeek',
-        badge: '🔥',
+        badge: 'spark',
         name: t('grd.mWeek'),
         sub: t('grd.mWeekSub'),
         unlocked: stats.longest >= 7,
       },
       {
         key: 'mScientist',
-        badge: '🔬',
+        badge: 'lab',
         name: t('grd.mScientist'),
         sub: t('grd.mScientistSub'),
         unlocked: stats.experiments >= 1,
       },
       {
         key: 'mWeathered',
-        badge: '⛈️',
+        badge: 'weather',
         name: t('grd.mWeathered'),
         sub: t('grd.mWeatheredSub'),
         unlocked: stats.storms >= 1,
       },
       {
         key: 'mWordsmith',
-        badge: '✍️',
+        badge: 'journal',
         name: t('grd.mWordsmith'),
         sub: t('grd.mWordsmithSub'),
         unlocked: stats.words >= 1000,
       },
       {
         key: 'mAnchored',
-        badge: '⚓',
+        badge: 'check',
         name: t('grd.mAnchored'),
         sub: t('grd.mAnchoredSub'),
         unlocked: stats.days >= 30,
@@ -453,7 +453,7 @@
 
     // ---- empty state --------------------------------------------------------
     if (engagement === 0) {
-      root.appendChild(UI.empty('🌱', null, t('grd.empty')));
+      root.appendChild(UI.empty('leaf', null, t('grd.empty')));
       root.appendChild(UI.el('div', { class: 'small soft center mt4' }, t('grd.keepGrowing')));
       Anchor.register({ id: 'garden', labelKey: 'grd.title', icon: 'spark', order: 70, tab: false, render: render, onShow: onShow });
       return;
@@ -478,24 +478,45 @@
     root._gardenPlantCount = plantCount;
 
     // ---- stats grid ---------------------------------------------------------
+    // Four headline stats stay visible; the rest tuck behind a "More" toggle so
+    // the section reads at a glance instead of as eight equally-loud tiles.
     root.appendChild(UI.el('div', { class: 'grd-stats mt4' }, [
-      statTile('🌀', stats.checkins,    t('grd.statCheckins')),
-      statTile('🌙', stats.nights,      t('grd.statNights')),
-      statTile('✍️', stats.words,       t('grd.statWords')),
-      statTile('🔬', stats.experiments, t('grd.statExperiments')),
-      statTile('⛈️', stats.storms,     t('grd.statStorms')),
-      statTile('🧭', stats.values,      t('grd.statValues')),
-      statTile('🔥', stats.longest,     t('grd.statStreak')),
-      statTile('📅', stats.days,        t('grd.statDays')),
+      statTile('checkin', stats.checkins,    t('grd.statCheckins')),
+      statTile('moon', stats.nights,      t('grd.statNights')),
+      statTile('journal', stats.words,       t('grd.statWords')),
+      statTile('spark', stats.longest,     t('grd.statStreak')),
     ]));
+
+    var moreStats = UI.el('div', { class: 'grd-stats hidden', style: { marginTop: 'var(--s3)' } }, [
+      statTile('lab', stats.experiments, t('grd.statExperiments')),
+      statTile('weather', stats.storms,     t('grd.statStorms')),
+      statTile('compass', stats.values,      t('grd.statValues')),
+      statTile('flag', stats.days,        t('grd.statDays')),
+    ]);
+    var moreBtn = UI.btn(t('app.more'), {
+      class: 'btn-ghost btn-sm mt3',
+      onClick: function () {
+        var hidden = moreStats.classList.toggle('hidden');
+        moreBtn.textContent = hidden ? t('app.more') : t('app.less');
+        UI.haptic('light');
+      },
+    });
+    root.appendChild(moreStats);
+    root.appendChild(UI.el('div', { class: 'row center' }, [moreBtn]));
 
     // ---- milestones ---------------------------------------------------------
     var milestones = getMilestones(stats);
+    // Show what they've earned plus the single next goal to aim for — not the
+    // whole locked checklist, which reads as a long to-do list.
+    var unlockedMs = milestones.filter(function (m) { return m.unlocked; });
+    var nextLocked = milestones.filter(function (m) { return !m.unlocked; })[0];
+    var shownMs = nextLocked ? unlockedMs.concat([nextLocked]) : unlockedMs;
+
     var msSection = UI.el('div', { class: 'col gap3 mt4' }, [
       UI.el('div', { class: 'eyebrow', style: { marginBottom: 'var(--s2)' } }, t('grd.milestones')),
     ]);
 
-    milestones.forEach(function (ms) {
+    shownMs.forEach(function (ms) {
       var isJust = ms.unlocked && !_justUnlocked.has(ms.key);
       if (ms.unlocked && isJust) {
         // Mark as seen this session so we don't re-animate
@@ -505,7 +526,9 @@
       var row = UI.el('div', {
         class: 'milestone ' + (ms.unlocked ? 'unlocked' : 'locked') + (ms.unlocked && isJust ? ' just' : ''),
       }, [
-        UI.el('div', { class: 'ms-badge' }, ms.badge),
+        UI.el('div', { class: 'ms-badge' }, [
+          UI.frag('<span style="width:24px;height:24px;display:inline-flex;color:var(--a1)">' + Icons.get(ms.badge) + '</span>'),
+        ]),
         UI.el('div', { class: 'ms-body' }, [
           UI.el('div', { class: 'ms-name' }, ms.name),
           UI.el('div', { class: 'ms-sub' }, ms.sub),
@@ -533,9 +556,11 @@
 
   // ---- stat tile helper ----------------------------------------------------
 
-  function statTile(emoji, num, label) {
+  function statTile(icon, num, label) {
     return UI.el('div', { class: 'grd-stat glass-card' }, [
-      UI.el('div', { class: 'gs-emoji' }, emoji),
+      UI.el('div', { class: 'gs-emoji' }, [
+        UI.frag('<span style="width:22px;height:22px;display:inline-flex;color:var(--a1)">' + Icons.get(icon) + '</span>'),
+      ]),
       UI.el('div', {}, [
         UI.el('div', { class: 'gs-num' }, String(num)),
         UI.el('div', { class: 'gs-lbl' }, label),

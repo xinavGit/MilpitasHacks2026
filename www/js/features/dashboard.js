@@ -1,11 +1,19 @@
 // ===========================================================================
-// dashboard.js — Home. The hub that ties every feature together: greeting,
-// today's inner weather, a check-in CTA, last night's sleep, energy now, the
-// single most important thing Pattern Detective noticed, a wind-down nudge,
-// quick-log shortcuts, the active experiment, and values-of-the-day.
+// dashboard.js — Home. Rebuilt around a clear visual HIERARCHY instead of a
+// flat stack of equal-weight cards:
 //
-// This file doubles as the REFERENCE implementation for the feature contract:
-//   Anchor.register({ id, labelKey, icon, order, tab, render(container, params) })
+//   1. one HERO     — the single most important thing right now. Adapts to the
+//                     time of day + your state (morning briefing, evening
+//                     wind-down, a check-in prompt, or today's inner weather).
+//   2. a WEATHER strip — quiet, glanceable (skipped when weather IS the hero).
+//   3. two GLANCE tiles — last night's sleep + energy now. Small + subordinate.
+//   4. one INSIGHT line — the single pattern Anchor noticed (hidden if none).
+//   5. a QUICK-LOG row  — four compact shortcuts.
+//   6. one CONTINUE card — only when there's an active experiment.
+//
+// Everything that would be empty hides itself, so a brand-new user sees ~4
+// things, not 11. This file is also the REFERENCE for the feature contract:
+//   Anchor.register({ id, labelKey, icon, order, tab, render(container) })
 //   build UI with UI.el / UI.card / UI.tile / UI.btn, read Store.*, navigate
 //   with Anchor.go(id). Keep everything localized via t().
 // ===========================================================================
@@ -24,75 +32,116 @@
     root.appendChild(UI.el('div', { class: 'page-head' }, [
       UI.el('div', { class: 'eyebrow' }, UI.fmt.date(Store.today(), { weekday: 'long', month: 'long', day: 'numeric' })),
       UI.el('h1', { class: 'page-title serif' }, greeting()),
-      Store.streak() > 1 ? UI.el('div', { class: 'small soft mt1' }, '🔥 ' + t('dash.streak', { n: Store.streak() })) : null,
+      Store.streak() > 1 ? UI.el('div', { class: 'small soft mt1' }, t('dash.streak', { n: Store.streak() })) : null,
     ]));
 
     const grid = UI.el('div', { class: 'col gap4 stagger' });
     root.appendChild(grid);
 
-    // ---- gamification HUD (level + light/XP) ----
+    // ---- gamification HUD (thin level + light/XP bar) ----
     if (window.Gamify) grid.appendChild(Gamify.hud());
 
-    // ---- AI briefing (visibly AI: summarizes your day + wind-down tasks) ----
-    grid.appendChild(aiBriefingCard());
-
-    // ---- today's inner weather (tap -> weather map) ----
-    grid.appendChild(weatherCard());
-
-    // ---- "go outside" nudge when the real local weather is nice ----
-    if (window.Weather) { const oc = Weather.outsideCard(); if (oc) grid.appendChild(oc); }
-
-    // ---- check-in CTA if not yet today ----
+    // ---- decide the ONE hero for this moment ----
+    const h = new Date().getHours();
+    const evening = h >= 20 || h < 4;
+    const morning = h >= 5 && h < 12;
     const todayMood = Store.derive.dayMood(Store.today());
-    if (!todayMood) grid.appendChild(checkInCard());
+    const canBrief = Store.derive.historyDays() >= 1 && window.LLM && LLM.configured();
 
-    // ---- two-up: last night + energy now ----
+    let heroKind;
+    if (evening) heroKind = 'winddown';        // night → ease into rest
+    else if (!todayMood) heroKind = 'checkin';  // haven't logged today → the key action
+    else if (morning && canBrief) heroKind = 'brief'; // morning + data → AI briefing
+    else if (canBrief) heroKind = 'brief';
+    else heroKind = 'weather';                  // fallback: reflect today back
+
+    grid.appendChild(buildHero(heroKind));
+
+    // ---- quiet weather strip (skip when weather is already the hero) ----
+    if (heroKind !== 'weather') grid.appendChild(weatherStrip());
+
+    // ---- two glance tiles: last night + energy now ----
     grid.appendChild(UI.el('div', { class: 'tiles' }, [sleepTile(), energyTile()]));
 
-    // ---- top insight from Pattern Detective ----
+    // ---- one insight line (self-hides when there's nothing yet) ----
     grid.appendChild(insightCard());
 
-    // ---- wind-down nudge (stronger in the evening / when in bed) ----
-    grid.appendChild(windDownCard());
-
-    // ---- active experiment ----
-    const exp = Store.derive.activeExperiment();
-    if (exp) grid.appendChild(experimentCard(exp));
-
-    // ---- quick log row ----
+    // ---- quick-log row ----
     grid.appendChild(quickLogCard());
 
-    // ---- values of the day ----
-    grid.appendChild(valuesCard());
+    // ---- one contextual "continue" card ----
+    const exp = Store.derive.activeExperiment();
+    if (exp) grid.appendChild(experimentCard(exp));
   }
 
-  function weatherCard() {
-    const wx = Store.derive.todayWeather();
-    const card = UI.card([
-      UI.el('div', { class: 'row between' }, [
-        UI.el('div', {}, [
-          UI.el('div', { class: 'eyebrow' }, t('dash.todayWeather')),
-          UI.el('div', { class: 'row gap2', style: { alignItems: 'baseline', marginTop: '4px' } }, [
-            UI.el('div', { style: { fontSize: '2.4rem' } }, UI.weatherEmoji(wx || 'cloud')),
-            UI.el('div', { class: 'big b' }, wx ? UI.weatherName(wx) : t('wx.noEntry')),
-          ]),
-        ]),
-        UI.frag(`<span style="width:22px;color:var(--ink-ghost)">${Icons.get('chevron')}</span>`),
-      ]),
-    ], { sheen: true, onClick: () => Anchor.go('weather') });
+  // =========================================================================
+  // HERO — exactly one, styled larger + with an accent aura so it reads as the
+  // clear starting point. Accent (--aura) is the RGB of the gradient stop used
+  // for the radial glow behind the card content.
+  // =========================================================================
+  function buildHero(kind) {
+    // The aura references the live theme vars (--aN-rgb), NOT fixed colors, so
+    // it follows whatever accent the user picked in Settings (aurora/sunset/…).
+    let card;
+    if (kind === 'brief') { card = aiBriefingCard(); setAura(card, 'var(--a1-rgb)'); }
+    else if (kind === 'winddown') { card = windDownHero(); setAura(card, 'var(--a2-rgb)'); }
+    else if (kind === 'checkin') { card = checkInHero(); setAura(card, 'var(--a4-rgb)'); }
+    else { card = weatherHero(); setAura(card, 'var(--a1-rgb)'); }
+    card.classList.add('dash-hero');
     return card;
   }
+  function setAura(card, rgb) { card.style.setProperty('--aura', rgb); }
 
-  function checkInCard() {
+  function checkInHero() {
+    return UI.card([
+      UI.el('div', { class: 'eyebrow' }, t('dash.todayWeather')),
+      UI.el('div', { class: 'hero-title serif mt1' }, t('dash.howAreYou')),
+      UI.el('div', { class: 'small soft mt2' }, t('chk.streakKeep')),
+      UI.btn(t('dash.checkInNow'), { class: 'btn-primary mt4', block: true, onClick: () => Anchor.go('checkin') }),
+    ]);
+  }
+
+  function windDownHero() {
     return UI.card([
       UI.el('div', { class: 'row between gap3' }, [
         UI.el('div', { class: 'grow' }, [
-          UI.el('div', { class: 'b big' }, t('dash.howAreYou')),
-          UI.el('div', { class: 'small soft mt1' }, t('chk.streakKeep')),
+          UI.el('div', { class: 'hero-title serif' }, t('dash.windDownReady')),
+          UI.el('div', { class: 'small soft mt2' }, t('dash.windDownSub')),
         ]),
-        UI.btn(t('dash.checkInNow'), { class: 'btn-primary', onClick: () => Anchor.go('checkin') }),
+        UI.frag('<span style="width:34px;height:34px;display:inline-flex;color:var(--a2)">' + Icons.get('moon') + '</span>'),
       ]),
+      UI.btn(t('dash.startWindDown'), { class: 'btn-primary mt4', block: true, icon: 'decompress', onClick: () => Anchor.go('decompress') }),
     ]);
+  }
+
+  function weatherHero() {
+    const wx = Store.derive.todayWeather();
+    return UI.card([
+      UI.el('div', { class: 'eyebrow' }, t('dash.todayWeather')),
+      UI.el('div', { class: 'row gap3 mt2', style: { alignItems: 'center' } }, [
+        UI.el('div', { style: { fontSize: '3.2rem', lineHeight: '1' } }, UI.weatherEmoji(wx || 'cloud')),
+        UI.el('div', { class: 'hero-title serif' }, wx ? UI.weatherName(wx) : t('wx.noEntry')),
+      ]),
+    ], { sheen: true, onClick: () => Anchor.go('weather') });
+  }
+
+  // =========================================================================
+  // QUIET, SUBORDINATE PIECES
+  // =========================================================================
+  function weatherStrip() {
+    const wx = Store.derive.todayWeather();
+    return UI.card([
+      UI.el('div', { class: 'row between' }, [
+        UI.el('div', { class: 'row gap3', style: { alignItems: 'center' } }, [
+          UI.el('div', { style: { fontSize: '1.8rem', lineHeight: '1' } }, UI.weatherEmoji(wx || 'cloud')),
+          UI.el('div', {}, [
+            UI.el('div', { class: 'tile-lbl' }, t('dash.todayWeather')),
+            UI.el('div', { class: 'b' }, wx ? UI.weatherName(wx) : t('wx.noEntry')),
+          ]),
+        ]),
+        UI.frag(`<span style="width:20px;color:var(--ink-ghost)">${Icons.get('chevron')}</span>`),
+      ]),
+    ], { tight: true, sheen: true, onClick: () => Anchor.go('weather') });
   }
 
   function sleepTile() {
@@ -104,7 +153,7 @@
         UI.el('div', { class: 'tile-sub' }, t('dash.connectToSee')),
       ]);
     }
-    const el = UI.el('div', { class: 'tile glass-card', onclick: () => Anchor.go('sleep') }, [
+    return UI.el('div', { class: 'tile glass-card', onclick: () => Anchor.go('sleep') }, [
       UI.el('div', { class: 'row between' }, [
         UI.el('div', { class: 'tile-lbl' }, t('dash.lastNight')),
         UI.frag(`<span style="width:20px;color:var(--ink-ghost)">${Icons.get('moon')}</span>`),
@@ -117,7 +166,6 @@
         ]),
       ]),
     ]);
-    return el;
   }
 
   function energyTile() {
@@ -136,40 +184,21 @@
   }
 
   function insightCard() {
-    const wrap = UI.el('div', { class: 'insight glass-card' }, [
-      UI.el('div', { class: 'ins-glow' }),
-      UI.el('div', { class: 'ins-kicker' }, [UI.frag(`<span style="width:15px">${Icons.get('spark')}</span>`), t('dash.topInsight')]),
-      UI.el('div', { class: 'ins-text', id: 'dashInsight' }, t('app.thinking')),
-    ]);
-    // compute (sync, cheap) after mount
+    // Hidden until there's actually a pattern. Returns an empty node otherwise,
+    // so a quiet "Anchor is still learning" line never crowds the dashboard.
+    const wrap = UI.el('div');
     setTimeout(() => {
-      const node = wrap.querySelector('#dashInsight');
-      if (!node) return;
       const top = window.PatternDetective ? PatternDetective.topInsight() : null;
-      if (top) {
-        node.textContent = top.text;
-        wrap.style.cursor = 'pointer';
-        wrap.onclick = () => Anchor.go('patterns');
-      } else {
-        node.textContent = t('dash.noInsightsYet');
-      }
+      if (!top) return; // stay invisible — nothing worth surfacing yet
+      const card = UI.el('div', { class: 'insight glass-card', onclick: () => Anchor.go('patterns') }, [
+        UI.el('div', { class: 'ins-glow' }),
+        UI.el('div', { class: 'ins-kicker' }, [UI.frag(`<span style="width:15px">${Icons.get('spark')}</span>`), t('dash.topInsight')]),
+        UI.el('div', { class: 'ins-text' }, top.text),
+      ]);
+      card.style.cursor = 'pointer';
+      wrap.appendChild(card);
     }, 30);
     return wrap;
-  }
-
-  function windDownCard() {
-    const h = new Date().getHours();
-    const evening = h >= 20 || h < 4;
-    return UI.el('div', { class: 'glass-card card', style: evening ? { borderColor: 'rgba(124,156,255,0.35)' } : null }, [
-      UI.el('div', { class: 'row between gap3' }, [
-        UI.el('div', { class: 'grow' }, [
-          UI.el('div', { class: 'b big' }, t('dash.windDownReady')),
-          UI.el('div', { class: 'small soft mt1' }, t('dash.windDownSub')),
-        ]),
-        UI.frag(`<span style="font-size:1.6rem">🌙</span>`),
-      ]),
-      UI.btn(t('dash.startWindDown'), { class: evening ? 'btn-primary' : 'btn-ghost', block: true, icon: 'decompress', onClick: () => Anchor.go('decompress') }),
-    ]);
   }
 
   function experimentCard(exp) {
@@ -200,26 +229,11 @@
     ]);
   }
 
-  function valuesCard() {
-    const vals = Store.values.all();
-    if (!vals.length) return UI.el('div');
-    const todayCheck = Store.valuesChecks.all().find(c => c.date === Store.today());
-    const lived = todayCheck ? new Set(todayCheck.lived) : new Set();
-    return UI.card([
-      UI.el('div', { class: 'row between' }, [
-        UI.el('div', { class: 'eyebrow' }, t('dash.valuesToday')),
-        UI.el('button', { class: 'tiny care-link', onclick: () => Anchor.go('values') }, t('app.seeAll')),
-      ]),
-      UI.el('div', { class: 'row wrap gap2 mt2' }, vals.slice(0, 6).map(v =>
-        UI.el('span', { class: 'chip' + (lived.has(v.id) ? ' active' : ''), style: { fontSize: '0.8rem' } }, (lived.has(v.id) ? '✓ ' : '') + v.name)
-      )),
-    ], { onClick: () => Anchor.go('values') });
-  }
-
   // =========================================================================
   // AI BRIEFING — the API, visibly at work. Summarizes the user's sleep, mood,
   // energy, the latest pattern, their values and the tasks they set down at
   // wind-down into a short morning briefing + today's focus. Cached per day.
+  // Used as the dashboard hero in the morning (see buildHero).
   // =========================================================================
   let _briefingInFlight = false;
 
@@ -278,7 +292,10 @@
       card.appendChild(list);
     }
     if (data.closing) card.appendChild(UI.el('div', { class: 'small soft mt3', style: { fontStyle: 'italic' } }, data.closing));
-    card.appendChild(UI.el('div', { class: 'tiny muted mt2' }, '✨ ' + t('brief.poweredBy')));
+    card.appendChild(UI.el('div', { class: 'tiny muted mt2 row gap1', style: { alignItems: 'center' } }, [
+      UI.frag('<span style="width:13px;height:13px;display:inline-flex">' + Icons.get('spark') + '</span>'),
+      t('brief.poweredBy'),
+    ]));
   }
 
   function focusRow(text) {

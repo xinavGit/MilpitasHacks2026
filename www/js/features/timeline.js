@@ -78,7 +78,7 @@
         type:  'sleep',
         title: t('tl.sleepEvent', { dur: dur }),
         sub:   sub,
-        emoji: '🌙',
+        icon:  'moon',
       });
     });
 
@@ -93,7 +93,7 @@
         type:  'journal',
         title: t('tl.journalEvent', { n: wordCount }),
         sub:   excerpt,
-        emoji: '📓',
+        icon:  'journal',
       });
     });
 
@@ -113,7 +113,7 @@
         type:  'energy',
         title: t(titleKey, { label: label }),
         sub:   sub,
-        emoji: isSpend ? '🔋' : '⚡',
+        icon:  'energy',
       });
     });
 
@@ -128,7 +128,7 @@
         type:  'insight',
         title: t('tl.insightEvent'),
         sub:   sub,
-        emoji: '✦',
+        icon:  'spark',
       });
     });
 
@@ -148,8 +148,12 @@
 
     const timeEl = UI.el('div', { class: 'tl-time' }, timeStr);
 
+    const glyph = ev.icon
+      ? UI.frag('<span style="width:18px;height:18px;display:inline-flex;color:var(--a1);flex-shrink:0">' + Icons.get(ev.icon) + '</span>')
+      : UI.el('span', { style: { fontSize: '1.1rem', lineHeight: '1', flexShrink: '0' } }, ev.emoji);
+
     const titleRow = UI.el('div', { class: 'row gap2', style: { alignItems: 'center', marginTop: '2px' } }, [
-      UI.el('span', { style: { fontSize: '1.1rem', lineHeight: '1', flexShrink: '0' } }, ev.emoji),
+      glyph,
       UI.el('div', { class: 'b', style: { fontSize: '0.92rem' } }, ev.title),
     ]);
 
@@ -187,7 +191,7 @@
 
     if (!events.length) {
       track.appendChild(
-        UI.empty('📋', t('tl.noEvents'), null)
+        UI.empty('book', t('tl.noEvents'), null)
       );
       return track;
     }
@@ -287,7 +291,7 @@
       UI.clear(contentWrap);
       if (visible.length === 0) {
         contentWrap.appendChild(
-          UI.empty('📋', t('tl.noEvents'), null)
+          UI.empty('book', t('tl.noEvents'), null)
         );
       } else {
         trackWrap = renderTrack(visible);

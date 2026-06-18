@@ -96,7 +96,7 @@
     section.appendChild(hdr);
 
     if (!vals.length) {
-      section.appendChild(UI.empty('🧭', null, t('val.noChecks')));
+      section.appendChild(UI.empty('compass', null, t('val.noChecks')));
     } else {
       const list = UI.el('div', { class: 'col gap2' });
       vals.forEach(v => list.appendChild(valueChip(v, section)));
@@ -391,7 +391,7 @@
 
       section.appendChild(UI.el('div', { class: 'col gap2 mt2' }, [
         UI.el('div', { class: 'glass-card card row gap3', style: { alignItems: 'center' } }, [
-          UI.frag(`<span style="font-size:1.4rem">✦</span>`),
+          UI.frag(`<span style="width:22px;height:22px;display:inline-flex;color:var(--a1)">${Icons.get('spark')}</span>`),
           UI.el('div', {}, [
             UI.el('div', { class: 'tiny soft' }, t('val.honoredMost')),
             UI.el('div', { class: 'b' }, honored.name + ' (' + honored.livedPct + '%)'),
@@ -500,7 +500,7 @@
     if (!mood || mood.valence >= -0.4) return;
 
     const nudge = UI.el('div', { class: 'glass-card card row gap3', style: { alignItems: 'center', borderColor: 'rgba(124,156,255,0.35)', cursor: 'pointer' } }, [
-      UI.frag(`<span style="font-size:1.4rem">🧭</span>`),
+      UI.frag(`<span style="width:22px;height:22px;display:inline-flex;color:var(--a1)">${Icons.get('compass')}</span>`),
       UI.el('div', { class: 'grow small', style: { lineHeight: '1.55' } }, t('val.lowMoodNudge')),
     ]);
     nudge.addEventListener('click', () => {
@@ -525,11 +525,13 @@
     if (!active.length) return;
 
     const section = UI.el('div', { class: 'col gap2' });
-    section.appendChild(UI.el('div', { class: 'section-label b' }, '🔥 Streaks'));
+    section.appendChild(UI.el('div', { class: 'section-label b' }, 'Streaks'));
 
     active.forEach(({ v, n }) => {
       section.appendChild(UI.el('div', { class: 'glass-card card row gap3', style: { alignItems: 'center' } }, [
-        UI.el('div', { style: { fontSize: '1.3rem', lineHeight: 1 } }, n >= 7 ? '🏅' : '🔥'),
+        UI.el('div', { class: 'row center', style: { width: '22px', height: '22px', color: 'var(--a1)', flexShrink: '0' } }, [
+          UI.frag('<span style="width:22px;height:22px;display:inline-flex">' + Icons.get(n >= 7 ? 'target' : 'spark') + '</span>'),
+        ]),
         UI.el('div', { class: 'small' }, t('val.streak', { n, value: v.name })),
       ]));
     });
@@ -561,10 +563,13 @@
     grid.appendChild(checkSection);
     renderCompassCheck(checkSection);
 
-    // 4. Alignment over time
-    const alignSection = UI.el('div', { 'data-section': 'alignment' });
-    grid.appendChild(alignSection);
-    renderAlignment(alignSection);
+    // 4. Alignment over time — gated until there's enough history to be
+    // meaningful, so new users aren't shown an empty/near-empty chart.
+    if (allChecks().length >= 4) {
+      const alignSection = UI.el('div', { 'data-section': 'alignment' });
+      grid.appendChild(alignSection);
+      renderAlignment(alignSection);
+    }
 
     // 5. Decision helper (LLM)
     const decisionSection = UI.el('div', { 'data-section': 'decision' });

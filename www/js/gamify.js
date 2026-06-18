@@ -50,7 +50,7 @@
     // debounce so bulk imports / demo seeding don't spam toasts
     if (_celebrateLock) return; _celebrateLock = setTimeout(() => { _celebrateLock = null; }, 1500);
     UI.haptic('success');
-    UI.toast('✨ ' + t('gam.levelUp') + ' — ' + t('gam.reached', { name: levelName(level) }), 'good');
+    UI.toast(t('gam.levelUp') + ' — ' + t('gam.reached', { name: levelName(level) }), 'good');
     confettiBurst();
   }
   function confettiBurst() {

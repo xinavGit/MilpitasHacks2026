@@ -568,7 +568,7 @@
     if (!window.Weather) return [];
     const w = Weather.get();
     const status = UI.el('div', { class: 'small soft', style: { padding: '4px 16px 0' } },
-      w && !w.denied && w.tempC != null ? '📍 ' + Math.round(w.tempC) + '°C · ' + t('outside.' + (w.cond || 'clear')) : t('set.locationSub'));
+      w && !w.denied && w.tempC != null ? Math.round(w.tempC) + '°C · ' + t('outside.' + (w.cond || 'clear')) : t('set.locationSub'));
     return [
       sectionHead('set.location'),
       glassSection([

@@ -81,6 +81,20 @@
 .xp-bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--a3), var(--a1), var(--a5)); background-size: 200% 100%; transition: width 0.7s var(--ease-out); animation: xp-shine 3s linear infinite; }
 @keyframes xp-shine { to { background-position: 200% 0; } }
 
+/* ---- dashboard hero ----
+   The single most important card for "right now". Reads as the clear starting
+   point: more padding, a slightly larger title, and a soft accent aura behind
+   the content (color set per-hero via --aura). The aura is a ::after so it
+   survives the AI-briefing card clearing + repainting its own children. */
+.dash-hero { padding: var(--s5); position: relative; }
+.dash-hero::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(130% 110% at 0% 0%, rgba(var(--aura, 124,156,255), 0.30), transparent 60%);
+}
+.dash-hero > * { position: relative; z-index: 1; }
+.dash-hero .hero-title { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.18; }
+
 /* ---- shared flourishes ---- */
 .shimmer-text { background: linear-gradient(90deg, var(--ink-soft), var(--a1), var(--a3), var(--ink-soft)); background-size: 220% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: shimmer-move 3.5s linear infinite; }
 @keyframes shimmer-move { to { background-position: 220% center; } }

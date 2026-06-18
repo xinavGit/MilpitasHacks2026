@@ -343,7 +343,7 @@
       // Empty state: fewer than 2 mood days
       if (stats.moodDays.length < 2) {
         contentArea.appendChild(
-          UI.empty('📋', t('rev.noData'), t('rev.noDataSub'))
+          UI.empty('book', t('rev.noData'), t('rev.noDataSub'))
         );
         return;
       }
@@ -483,20 +483,22 @@
     const { topDrain, topRestore, valueOfWeek, storms, patternText } = stats;
     const wrap = UI.el('div', { class: 'col gap2' });
 
-    function hl(emoji, text) {
+    function hl(icon, text) {
       if (!text) return null;
       const row = UI.el('div', { class: 'rev-highlight' });
-      row.appendChild(UI.el('span', { class: 'rh-emoji' }, emoji));
+      row.appendChild(UI.el('span', { class: 'rh-emoji' }, [
+        UI.frag('<span style="width:20px;height:20px;display:inline-flex;color:var(--a1)">' + Icons.get(icon) + '</span>'),
+      ]));
       row.appendChild(UI.el('span', { class: 'small' }, text));
       return row;
     }
 
     const items = [
-      hl('⚡', topDrain ? t('rev.topDrain') + ': ' + topDrain.label : null),
-      hl('🌱', topRestore ? t('rev.topRestore') + ': ' + topRestore.label : null),
-      hl('🧭', valueOfWeek ? t('rev.valueOfWeek') + ': ' + valueOfWeek : null),
-      hl('⛈️', storms > 0 ? t('rev.weatheredStorms') + ': ' + storms : null),
-      hl('🔍', patternText ? t('rev.patternOfWeek') + ': ' + patternText : null),
+      hl('energy', topDrain ? t('rev.topDrain') + ': ' + topDrain.label : null),
+      hl('leaf', topRestore ? t('rev.topRestore') + ': ' + topRestore.label : null),
+      hl('compass', valueOfWeek ? t('rev.valueOfWeek') + ': ' + valueOfWeek : null),
+      hl('weather', storms > 0 ? t('rev.weatheredStorms') + ': ' + storms : null),
+      hl('target', patternText ? t('rev.patternOfWeek') + ': ' + patternText : null),
     ];
 
     let any = false;

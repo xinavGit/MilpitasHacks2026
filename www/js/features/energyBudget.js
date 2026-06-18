@@ -297,7 +297,7 @@
       style: { borderColor: 'rgba(255,100,80,0.45)', background: 'rgba(255,60,40,0.07)' },
     }, [
       UI.el('div', { class: 'row gap3', style: { alignItems: 'flex-start' } }, [
-        UI.el('span', { style: { fontSize: '1.4rem', flexShrink: '0', marginTop: '2px' } }, '⚠️'),
+        UI.frag('<span style="width:22px;height:22px;display:inline-flex;color:var(--warn);flex-shrink:0;margin-top:2px">' + Icons.get('flag') + '</span>'),
         UI.el('div', { class: 'small', style: { lineHeight: '1.55' } }, t('en.forecastLow')),
       ]),
     ]);
@@ -331,7 +331,7 @@
     if (!surprises.length) return null;
     return UI.card([
       UI.el('div', { class: 'row gap2', style: { alignItems: 'flex-start', marginBottom: '10px' } }, [
-        UI.el('span', { style: { fontSize: '1.2rem', flexShrink: '0' } }, '🔍'),
+        UI.frag('<span style="width:20px;height:20px;display:inline-flex;color:var(--a1);flex-shrink:0">' + Icons.get('target') + '</span>'),
         UI.el('div', { class: 'b small' }, t('en.surprise')),
       ]),
       UI.el('div', { class: 'col gap2' }, surprises.slice(0, 3).map(function (s) {
@@ -402,7 +402,9 @@
     const restorers = topRestorers(byLabel, 5);
     const surprises = findSurprises(byLabel);
 
-    const hasHistory = Store.energy.all().length > 0;
+    // Need enough logged entries for the ranked drainers/restorers to mean
+    // something — otherwise a single entry spawns five dense analysis cards.
+    const hasHistory = Store.energy.all().length >= 5;
     if (!hasHistory) return null;
 
     const nodes = [];
@@ -509,7 +511,7 @@
       // Empty state if no entries at all
       const allEntries = Store.energy.all();
       if (!allEntries.length) {
-        grid.appendChild(UI.empty('⚡', null, t('en.noData')));
+        grid.appendChild(UI.empty('energy', null, t('en.noData')));
       }
     }
 

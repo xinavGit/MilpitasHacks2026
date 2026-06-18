@@ -25,11 +25,14 @@
       UI.el('div', { class: 'glass-card card-tight', style: { borderColor: 'rgba(255,138,156,0.4)' } }, [
         UI.el('div', { class: 'b', style: { color: 'var(--bad)' } }, t('care.crisisNow')),
         UI.el('div', { class: 'small soft mt1' }, t('care.crisisNowSub')),
-        UI.el('a', { class: 'btn btn-primary btn-block mt3', href: 'tel:112', style: { background: 'linear-gradient(120deg,#ff8a9c,#ff6f8c)' } }, '⛑  ' + t('care.talkNow')),
+        UI.el('a', { class: 'btn btn-primary btn-block mt3', href: 'tel:112', style: { background: 'linear-gradient(120deg,#ff8a9c,#ff6f8c)' } }, t('care.talkNow')),
       ]),
 
       // breathing reset
-      UI.el('button', { class: 'btn btn-ghost btn-block', onclick: () => { sheet.close(); breathing(); } }, '🫁  ' + t('care.breathe')),
+      UI.el('button', { class: 'btn btn-ghost btn-block', onclick: () => { sheet.close(); breathing(); } }, [
+        UI.frag('<span style="width:17px;height:17px;display:inline-flex;vertical-align:middle;margin-right:7px">' + Icons.get('wind') + '</span>'),
+        t('care.breathe'),
+      ]),
 
       // resources
       UI.el('div', { class: 'eyebrow mt2' }, t('care.resources')),

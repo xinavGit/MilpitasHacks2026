@@ -36,19 +36,21 @@
     return 'color:var(--good)';
   }
 
-  // Turn the 0-10 energy value into a coloured label
+  // Turn the 0-10 energy value into a coloured "N / 10" label
   function energyLabel(val) {
-    if (val <= 2) return { text: '⚡ ' + val, style: 'color:var(--bad)' };
-    if (val <= 4) return { text: '⚡ ' + val, style: 'color:var(--warn)' };
-    if (val <= 7) return { text: '⚡ ' + val, style: 'color:var(--a1)' };
-    return { text: '⚡ ' + val, style: 'color:var(--good)' };
+    const text = val + ' / 10';
+    if (val <= 2) return { text, style: 'color:var(--bad)' };
+    if (val <= 4) return { text, style: 'color:var(--warn)' };
+    if (val <= 7) return { text, style: 'color:var(--a1)' };
+    return { text, style: 'color:var(--good)' };
   }
 
-  // Turn 0-10 arousal into a coloured label
+  // Turn 0-10 arousal into a coloured "N / 10" label
   function arousalLabel(val) {
-    if (val <= 3) return { text: '〰 ' + val, style: 'color:var(--ink-soft)' };
-    if (val <= 6) return { text: '〰 ' + val, style: 'color:var(--a1)' };
-    return { text: '〰 ' + val, style: 'color:var(--warn)' };
+    const text = val + ' / 10';
+    if (val <= 3) return { text, style: 'color:var(--ink-soft)' };
+    if (val <= 6) return { text, style: 'color:var(--a1)' };
+    return { text, style: 'color:var(--warn)' };
   }
 
   // Parse the pipe-separated tag list from i18n
@@ -88,7 +90,7 @@
         class: 'glass-card card',
         style: { borderColor: 'rgba(var(--a1-rgb,100,160,255),0.35)', display: 'flex', gap: '10px', alignItems: 'center' },
       }, [
-        UI.frag(`<span style="font-size:1.3rem">🌤</span>`),
+        UI.frag(`<span style="width:20px;color:var(--a1)">${Icons.get('checkin')}</span>`),
         E('div', { class: 'grow' }, [
           E('div', { class: 'small b' }, count === 1
             ? t('app.today') + ' · 1 ' + t('chk.title').toLowerCase()
@@ -395,7 +397,10 @@
           { color: valenceColorFromFloat(dayMood.valence) }
         ),
         UI.tile(
-          '⚡ ' + dayMood.energy.toFixed(1),
+          [
+            UI.frag('<span style="width:18px;height:18px;display:inline-flex;color:var(--a1);vertical-align:-3px;margin-right:4px">' + Icons.get('energy') + '</span>'),
+            dayMood.energy.toFixed(1),
+          ],
           t('chk.energy'),
           null,
           {}

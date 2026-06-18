@@ -19,7 +19,7 @@
     { key: 'grow', icon: 'leaf', items: [
       { id: 'experiments', stat: () => { const a = Store.derive.activeExperiment(); return a ? '●' : ''; } },
       { id: 'review' },
-      { id: 'garden', stat: () => Store.streak() > 1 ? '🔥' + Store.streak() : '' },
+      { id: 'garden', stat: () => Store.streak() > 1 ? String(Store.streak()) : '' },
       { id: 'values' },
     ] },
     { key: 'resource', icon: 'wind', items: [
@@ -30,20 +30,21 @@
   ];
 
   function header() {
-    const acct = window.Auth && Auth.account();
     const created = Store.get('profile.createdAt');
     const days = created ? Math.max(1, Math.round((Date.now() - created) / 86400000)) : 1;
+    // Level + days live as one quiet subtitle; the streak is the single stat
+    // worth surfacing, so it stays as one pill instead of three competing ones.
+    const subBits = [];
+    if (window.Gamify) subBits.push(t('gam.lvlShort', { n: Gamify.progress().level }));
+    subBits.push(t('hub.daysWith', { n: days }));
     return E('div', { class: 'glass-card card', style: { background: 'linear-gradient(135deg, rgba(124,156,255,0.2), rgba(157,124,255,0.1) 60%, rgba(95,224,200,0.12))' } }, [
-      E('div', { class: 'row between' }, [
-        E('div', {}, [
+      E('div', { class: 'row between', style: { alignItems: 'center' } }, [
+        E('div', { class: 'grow' }, [
           E('div', { class: 'eyebrow' }, t('hub.title')),
           E('div', { class: 'serif', style: { fontSize: '1.6rem', marginTop: '2px' } }, Store.profile.name()),
+          E('div', { class: 'tiny soft mt1' }, subBits.join(' · ')),
         ]),
-        E('div', { class: 'row gap2 wrap', style: { justifyContent: 'flex-end' } }, [
-          window.Gamify ? E('span', { class: 'pill-stat' }, '✨ ' + t('gam.lvlShort', { n: Gamify.progress().level })) : null,
-          Store.streak() > 1 ? E('span', { class: 'pill-stat' }, '🔥 ' + Store.streak()) : null,
-          E('span', { class: 'pill-stat' }, '⚓ ' + t('hub.daysWith', { n: days })),
-        ]),
+        Store.streak() > 1 ? E('span', { class: 'pill-stat' }, t('dash.streak', { n: Store.streak() })) : null,
       ]),
     ]);
   }

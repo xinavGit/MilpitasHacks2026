@@ -1,0 +1,18 @@
+<!-- _template.svg — copy this, draw inside the 512x512 box, save as <feature>.svg.
+     Keep stroke/fill = currentColor so it inherits the theme accent.
+     This sample draws a simple crescent (the "decompress" moon) so you can see
+     the format + how it glows behind a card. Replace the contents with your art. -->
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <!-- soft crescent: outer arc minus inner arc, single luminous stroke -->
+  <path d="M340 96
+           a176 176 0 1 0 76 300
+           a140 140 0 1 1 -76 -300 Z"
+        fill="currentColor" fill-opacity="0.5"/>
+  <path d="M340 96
+           a176 176 0 1 0 76 300"
+        stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+  <!-- a few stray sparks -->
+  <circle cx="150" cy="150" r="4" fill="currentColor"/>
+  <circle cx="120" cy="230" r="3" fill="currentColor"/>
+  <circle cx="200" cy="100" r="2.5" fill="currentColor"/>
+</svg>

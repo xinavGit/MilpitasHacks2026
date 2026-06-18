@@ -101,7 +101,9 @@
       animation: 'fade .6s ease both',
     } }, [
       stars(46),
-      E('div', { style: { fontSize: '3rem', marginBottom: '6px', animation: 'float-y 5s ease-in-out infinite' } }, morning ? '🌅' : '🌙'),
+      E('div', { style: { width: '48px', height: '48px', color: 'var(--a1)', marginBottom: '6px', animation: 'float-y 5s ease-in-out infinite' } }, [
+        UI.frag('<span style="width:48px;height:48px;display:inline-flex">' + Icons.get(morning ? 'sunrise' : 'moon') + '</span>'),
+      ]),
       title, clock, sub, tucked,
       E('div', { style: { position: 'absolute', bottom: 'calc(var(--safe-b) + 28px)', left: 0, right: 0, padding: '0 32px' } }, [
         UI.btn(morning ? t('night.morningCheck') : t('night.endNow'), {

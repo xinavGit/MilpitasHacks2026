@@ -93,12 +93,13 @@
         E('div', { class: 'field-label tac', style: { marginBottom: '10px' } }, t('auth.pinEnter')),
         pin, err,
       ]) : E('div', { class: 'col center', style: { marginBottom: '8px' } }, [
-        E('div', { class: 'lr-ico', style: { width: '56px', height: '56px', fontSize: '1.6rem' } }, '👋'),
+        E('div', { class: 'lr-ico', style: { width: '56px', height: '56px' } },
+          UI.frag('<span style="width:28px;height:28px;color:var(--a1)">' + Icons.get('heart') + '</span>')),
       ]),
       UI.btn(t('auth.signInCta'), { class: 'btn-primary btn-lg', block: true, onClick: attempt }),
       orRow(), googleSlot(),
       E('button', { class: 'btn btn-ghost btn-block', style: { marginTop: '10px' }, onclick: () => render('signup') }, t('auth.switchToSignUp')),
-      E('p', { class: 'tiny muted tac', style: { marginTop: '14px' } }, '🔒 ' + t('auth.onDevice')),
+      E('p', { class: 'tiny muted tac', style: { marginTop: '14px' } }, t('auth.onDevice')),
     ]);
     if (hasPin) { setTimeout(() => pin.focus(), 250); pin.addEventListener('input', () => { if ((pin.value || '').replace(/\D/g, '').length === 4) attempt(); }); }
   }

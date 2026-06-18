@@ -174,7 +174,7 @@
     root.appendChild(header);
 
     if (!all.length) {
-      root.appendChild(UI.empty('🌙', t('sleep.noData'), t('sleep.setupHint')));
+      root.appendChild(UI.empty('moon', t('sleep.noData'), t('sleep.setupHint')));
       return;
     }
 
@@ -337,13 +337,10 @@
       oninput: (e) => { form.date = e.target.value; },
     });
 
-    const body = UI.el('div', { class: 'col gap4', style: { padding: '4px 0 24px' } }, [
-      UI.field(t('sleep.bedtime'), dateInput),
-
-      sliderField(
-        t('sleep.duration'), 'durationMin', 60, 720, 15, durDisplay
-      ),
-
+    // The room-environment inputs are optional and were the bulk of the form's
+    // clutter, so they live behind a toggle. The form now opens as 4 simple
+    // inputs (date, duration, restfulness, awakenings) instead of 11 fields.
+    const envFields = UI.el('div', { class: 'col gap4 hidden' }, [
       sliderField(
         t('sleep.temp') + ' (' + (unit === 'C' ? '°C' : '°F') + ')',
         'tempF',
@@ -352,17 +349,10 @@
         1,
         tempDisplay
       ),
-
       sliderField(t('sleep.humidity') + ' (%)', 'humidity', 10, 80, 1, (v) => v + '%'),
-
-      sliderField(t('sleep.howSlept'), 'restful', 0, 10, 1, (v) => v + '/10'),
-
-      sliderField(t('sleep.awakenings'), 'awakenings', 0, 10, 1, (v) => String(v)),
-
-      // optional light / noise
       UI.el('div', { class: 'row gap3' }, [
         UI.field(
-          t('sleep.light') + ' (lux, ' + t('app.optional') + ')',
+          t('sleep.light') + ' (lux)',
           UI.el('input', {
             type: 'number', min: 0, max: 500, step: 1,
             placeholder: '—',
@@ -371,7 +361,7 @@
           })
         ),
         UI.field(
-          t('sleep.noise') + ' (dB, ' + t('app.optional') + ')',
+          t('sleep.noise') + ' (dB)',
           UI.el('input', {
             type: 'number', min: 0, max: 120, step: 1,
             placeholder: '—',
@@ -380,6 +370,32 @@
           })
         ),
       ]),
+    ]);
+    const envToggle = UI.el('button', {
+      class: 'btn btn-ghost btn-block',
+      onclick: () => {
+        const hidden = envFields.classList.toggle('hidden');
+        UI.haptic('light');
+        envToggle.querySelector('.et-caret').textContent = hidden ? '+' : '–';
+      },
+    }, [
+      UI.el('span', { class: 'grow tar', style: { textAlign: 'left' } }, t('sleep.environment') + ' (' + t('app.optional') + ')'),
+      UI.el('span', { class: 'et-caret', style: { marginLeft: '8px', opacity: '0.6' } }, '+'),
+    ]);
+
+    const body = UI.el('div', { class: 'col gap4', style: { padding: '4px 0 24px' } }, [
+      UI.field(t('sleep.bedtime'), dateInput),
+
+      sliderField(
+        t('sleep.duration'), 'durationMin', 60, 720, 15, durDisplay
+      ),
+
+      sliderField(t('sleep.howSlept'), 'restful', 0, 10, 1, (v) => v + '/10'),
+
+      sliderField(t('sleep.awakenings'), 'awakenings', 0, 10, 1, (v) => String(v)),
+
+      envToggle,
+      envFields,
 
       UI.btn(t('app.save'), {
         class: 'btn-primary',

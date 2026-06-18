@@ -204,7 +204,7 @@
   // ---- small building blocks ---------------------------------------------
   function spinner() { return el('div', { class: 'spinner' }); }
   function thinking() { return el('div', { class: 'thinking' }, [el('i'), el('i'), el('i')]); }
-  // icon can be: an Icons name ('journal'), an emoji/glyph ('🌙'), or null.
+  // icon can be: an Icons name ('journal'), a text glyph, or null.
   function empty(icon, title, sub) {
     let inner;
     if (icon && Icons.names.indexOf(icon) !== -1) inner = frag(`<span style="display:inline-flex;width:30px;height:30px;color:var(--a1)">${Icons.get(icon)}</span>`);
